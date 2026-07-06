@@ -1,0 +1,79 @@
+# OpenReviewer — Data Preparation Agent Configuration
+
+paths:
+  raw_dataset: "/Users/chenggongsopenclaw/Downloads/Corpus of Transparent Peer Review/Corpus of Transparent Peer Review_Mendeley"
+  data_root: "/Users/chenggongsopenclaw/Projects/OpenReviewer/data"
+  papers_abstract: "data/papers/abstracts"
+  papers_fulltext: "data/papers/fulltext_xml"
+  processed: "data/processed"
+  training: "data/training"
+  logs: "logs"
+
+dataset:
+  bs_rr_dir: "BioSciences/BS_Review Report_All"
+  bs_ar_dir: "BioSciences/BS_Author Response_All"
+  ps_rr_dir: "PhysicalSciences/PS_REVIEWER REPORTS_All"
+  ps_ar_dir: "PhysicalSciences/PS_AUTHOR RESPONSES_All"
+  bs_metadata_pdf: "Metadata of BS.pdf"
+  ps_metadata_pdf: "Metadata of PS.pdf"
+
+apis:
+  semantic_scholar:
+    base_url: "https://api.semanticscholar.org/graph/v1"
+    # api_key: ""          # optional — set for higher rate limits
+    rate_limit_rps: 1      # requests per second (safe default without key)
+    fields: "title,abstract,externalIds,year,publicationDate,publicationTypes"
+  ncbi:
+    base_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    # api_key: ""          # optional — set for 10 req/sec instead of 3
+    rate_limit_rps: 2
+    email: "openreviewer@project.ai"
+    db: "pmc"
+
+paper_sections:
+  # Sections to KEEP (in order of appearance in training input)
+  keep:
+    - title
+    - abstract
+    - introduction
+    - results
+    - discussion
+    - conclusion
+    - methods         # included for context but lower weight
+  # Sections to DISCARD
+  discard:
+    - authors
+    - affiliations
+    - acknowledgements
+    - funding
+    - competing_interests
+    - author_contributions
+    - data_availability
+    - supplementary
+
+training:
+  formats:
+    - single_round   # paper → first round review (simplest)
+    - multi_round    # full RR1→AR1→RR2→AR2 dialogue chain
+  quality_filters:
+    min_review_words: 200       # discard reviews shorter than this
+    min_abstract_chars: 100     # discard papers with missing/short abstracts
+    max_input_tokens: 8192      # truncate paper input if needed
+  system_prompt: |
+    You are an expert peer reviewer for Nature Communications, a prestigious
+    multidisciplinary open-access scientific journal. Your role is to evaluate
+    submitted manuscripts and provide rigorous, constructive, and fair reviews.
+
+    A high-quality peer review should:
+    - Assess the novelty and scientific significance of the work
+    - Evaluate the soundness and rigor of the methodology
+    - Identify major and minor concerns with specific, actionable suggestions
+    - Comment on the clarity of presentation and data quality
+    - Provide an overall recommendation with justification
+
+    Be specific, cite specific sections/figures/equations when raising concerns,
+    and maintain a constructive and professional tone throughout.
+
+logging:
+  level: "INFO"
+  save_to_file: true

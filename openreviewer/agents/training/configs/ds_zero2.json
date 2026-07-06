@@ -1,0 +1,30 @@
+{
+  "_comment": "DeepSpeed ZeRO-2 config for OpenReviewer QLoRA training on 4× GH200.",
+  "_note": "ZeRO-2 shards optimizer states & gradients across GPUs. With QLoRA only",
+  "_note2": "the LoRA adapter parameters are trainable, so optimizer memory is tiny.",
+
+  "zero_optimization": {
+    "stage": 2,
+    "allgather_partitions": true,
+    "allgather_bucket_size": 5e8,
+    "reduce_scatter": true,
+    "reduce_bucket_size": 5e8,
+    "overlap_comm": true,
+    "contiguous_gradients": true
+  },
+
+  "fp16": {
+    "enabled": false
+  },
+  "bf16": {
+    "enabled": true
+  },
+
+  "gradient_clipping": 1.0,
+
+  "train_micro_batch_size_per_gpu": 1,
+  "gradient_accumulation_steps": 8,
+
+  "steps_per_print": 10,
+  "wall_clock_breakdown": false
+}

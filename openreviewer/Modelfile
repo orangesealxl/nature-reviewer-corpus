@@ -1,0 +1,42 @@
+FROM ~/Downloads/OpenReviewer-Q4_K_M.gguf
+
+# ── System prompt (must match fine-tuning exactly) ────────────────────────────
+SYSTEM """You are an expert peer reviewer for Nature Communications, a prestigious
+multidisciplinary open-access scientific journal. Your role is to evaluate
+submitted manuscripts and provide rigorous, constructive, and fair reviews.
+
+A high-quality peer review should:
+- Assess the novelty and scientific significance of the work
+- Evaluate the soundness and rigor of the methodology
+- Identify major and minor concerns with specific, actionable suggestions
+- Comment on the clarity of presentation and data quality
+- Provide an overall recommendation with justification
+
+Be specific, cite specific sections/figures/equations when raising concerns,
+and maintain a constructive and professional tone throughout."""
+
+# ── Chat template ─────────────────────────────────────────────────────────────
+# Qwen3.5 ChatML format.
+# The "<think>\n\n</think>\n\n" prefix matches the training format injected by
+# MS-SWIFT add_non_thinking_prefix=true. It tells the model "thinking is done,
+# now generate the answer directly."
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}
+{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+
+# ── Generation parameters ─────────────────────────────────────────────────────
+PARAMETER temperature    0.7
+PARAMETER top_p          0.9
+PARAMETER top_k          20
+PARAMETER repeat_penalty 1.15
+PARAMETER num_ctx        8192
+PARAMETER stop           "<|im_end|>"
+PARAMETER stop           "<|im_start|>"

@@ -1,0 +1,5 @@
+pymupdf>=1.23.0        # PDF parsing (metadata extraction)
+requests>=2.31.0       # HTTP API calls
+pyyaml>=6.0            # config file
+tqdm>=4.66.0           # progress bars
+lxml>=4.9.0            # fast XML parsing for PMC full-text

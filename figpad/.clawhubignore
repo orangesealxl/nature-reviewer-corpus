@@ -1,0 +1,14 @@
+.git/
+.DS_Store
+node_modules/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.zip
+*.tar.gz
+dist/
+build/
+tmp/
+temp/

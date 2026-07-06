@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Data files (large / sensitive — do NOT commit)
+data/papers/
+data/processed/
+data/training/
+logs/
+
+# Keep directory structure
+!data/.gitkeep
+!data/papers/.gitkeep
+!data/training/.gitkeep
+!data/processed/.gitkeep
+!logs/.gitkeep
+
+# Large model files & caches
+models/
+checkpoints/
+hf_cache/
+repo/
+
+# V2 large data & logs
+v2/data/
+v2/slurm/
+
+# V3 large data, logs, checkpoints
+v3/data/
+v3/logs/
+v3/checkpoints/
+v3/slurm/
+
+# Compiled binaries
+*.so
+
+# Database files
+*.db
+
+# Log files
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets / API keys
+.env
+secrets.yaml
+
+# Pipeline v2 specific
+pipeline/data/
+pipeline/logs/
+pipeline/.venv/
+pipeline/*.db

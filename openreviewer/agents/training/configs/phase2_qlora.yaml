@@ -1,0 +1,76 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# OpenReviewer — Phase 2 QLoRA fine-tuning config for MS-SWIFT 3.x
+# Base model : Qwen3.5-35B-A3B
+# Hardware   : 4× NVIDIA GH200 120GB (DeltaAI ghx4 partition)
+# Strategy   : 4-bit QLoRA, r=16, 32k context, enable_thinking=False
+#
+# Paths (model, dataset, output) are injected by the SLURM script via CLI flags
+# so they are NOT hardcoded here — this file contains only hyperparameters.
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ── LoRA / QLoRA ──────────────────────────────────────────────────────────────
+train_type: lora
+
+# 4-bit NF4 quantisation for the frozen base model (QLoRA)
+quant_bits: 4
+bnb_4bit_compute_dtype: bfloat16
+bnb_4bit_quant_type: nf4
+bnb_4bit_use_double_quant: true
+
+# LoRA adapter hyperparameters
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+# Target all attention + MLP projection layers.
+# "gate" (MoE router) is deliberately omitted to keep routing frozen.
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+# ── Sequence length ────────────────────────────────────────────────────────────
+max_length: 12288
+# Truncate from the left so the assistant target is always preserved
+# 32768 → OOM (90 GiB). 16384 → OOM at step 20 (88.55 GiB, DDP sink needs 7.07 GiB).
+# 12288 reduces peak activation memory ~25%; dataset mean=5423 so 12288 still covers 95%+ samples.
+truncation_strategy: left
+
+# ── Training schedule ──────────────────────────────────────────────────────────
+num_train_epochs: 5
+per_device_train_batch_size: 1
+# 4 GPUs × 1 sample × 8 accum = effective batch 32
+gradient_accumulation_steps: 8
+
+# lr=2e-4 caused loss plateau after epoch 1 (loss stuck at ~1.96, token_acc ~55%).
+# Lowered to 5e-5 for more stable convergence with small dataset.
+learning_rate: 5.0e-5
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+# ── Memory / precision ─────────────────────────────────────────────────────────
+bf16: true
+gradient_checkpointing: true
+# GH200 has unified CPU–GPU memory; pinning gives no benefit
+dataloader_pin_memory: false
+dataloader_num_workers: 4
+
+# ── Evaluation & checkpointing ─────────────────────────────────────────────────
+eval_strategy: steps
+save_strategy: steps
+eval_steps: 50
+save_steps: 50
+logging_steps: 10
+save_total_limit: 3
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+
+# ── Reporting ──────────────────────────────────────────────────────────────────
+# Set report_to: tensorboard in submit script to enable TensorBoard logs
+report_to: none
